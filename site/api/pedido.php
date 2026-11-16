@@ -69,7 +69,9 @@ if ($nome === '' || $tel === '' || $ilha === '' || !filter_var($email, FILTER_VA
 $ip = $_SERVER['REMOTE_ADDR'] ?? '0';
 $segredo = (string)($CFG['recaptcha_secret'] ?? '');
 if ($segredo !== '') {
-  $token = is_string($d['humano'] ?? null) ? substr($d['humano'], 0, 2100) : '';
+  /* a confirmação da Google não tem tamanho fixo (hoje passa dos 2000 caracteres):
+     nunca cortar, um token cortado é sempre recusado. O pedido inteiro já está limitado a 20 kB. */
+  $token = is_string($d['humano'] ?? null) ? trim($d['humano']) : '';
   if ($token === '') responde(403, ['ok' => false, 'erro' => 'humano']);
   $ctx = stream_context_create(['http' => [
     'method' => 'POST', 'timeout' => 8, 'ignore_errors' => true,
@@ -81,6 +83,8 @@ if ($segredo !== '') {
   if (!is_array($v) || !array_key_exists('success', $v)) {
     error_log('[scooter-quad pedido] reCAPTCHA sem resposta, pedido aceite sem verificação');
   } elseif ($v['success'] !== true) {
+    error_log('[scooter-quad pedido] reCAPTCHA recusou: ' . json_encode($v['error-codes'] ?? [])
+            . ' token=' . strlen($token) . ' host=' . ($_SERVER['HTTP_HOST'] ?? ''));
     responde(403, ['ok' => false, 'erro' => 'humano']);
   }
 }
