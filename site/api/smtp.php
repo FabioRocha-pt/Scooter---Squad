@@ -38,6 +38,13 @@ function envia_email(array $cfg, string $para, array $cc, string $responderA, st
       . $parte('text/plain', $corpo) . $parte('text/html', $html) . "--$lim--";
   }
 
+  smtp_envia(array_merge($cfg, ['de' => $de]), array_merge([$para], $cc), $mensagem);
+}
+
+/* Envia uma mensagem já montada (cabeçalhos + corpo, linhas em CRLF).
+ * Usado pelo formulário (envia_email) e pelo assistente de email (bot/). */
+function smtp_envia(array $cfg, array $destinatarios, string $mensagem): void {
+  $de = $cfg['de'] ?? ($cfg['smtp_user'] ?? '');
   /* o servidor (Hetzner) tem as portas 25 e 465 bloqueadas: só SMTP autenticado na 587 */
   if (empty($cfg['smtp_host'])) throw new RuntimeException('smtp_host não configurado');
 
@@ -85,9 +92,10 @@ function envia_email(array $cfg, string $para, array $cc, string $responderA, st
     $cmd(base64_encode($cfg['smtp_pass'] ?? ''), [235]);
   }
   $cmd("MAIL FROM:<$de>", [250]);
-  foreach (array_merge([$para], $cc) as $r) $cmd("RCPT TO:<$r>", [250, 251]);
+  foreach ($destinatarios as $r) $cmd("RCPT TO:<$r>", [250, 251]);
   $cmd('DATA', [354]);
-  $cmd($mensagem . "\r\n.", [250]);
+  /* linhas começadas por "." levam outro ponto (RFC 5321, 4.5.2) */
+  $cmd(preg_replace('/^\./m', '..', $mensagem) . "\r\n.", [250]);
   @fwrite($s, "QUIT\r\n");
   fclose($s);
 }
