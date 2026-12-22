@@ -1,7 +1,8 @@
-/* Gera bot/conhecimento.md a partir dos dados do site (site/assets/data.js e i18n.js).
+/* Gera bot/conhecimento.md a partir das regras da empresa (bot/regras.md) e dos dados do
+ * site (site/assets/data.js e i18n.js). As regras vêm primeiro e prevalecem sobre o site.
  * O assistente de email responde SÓ com base neste ficheiro.
  *
- * Correr sempre que os preços, condições ou textos do site mudarem:
+ * Correr sempre que as regras, os preços, as condições ou os textos do site mudarem:
  *   node bot/gerar-conhecimento.js
  * e fazer commit do conhecimento.md gerado. */
 
@@ -28,7 +29,8 @@ const promocoes = (ctx.PROMOCOES || []).filter(p => !p.validade || p.validade >=
 const usados = (ctx.USADOS || []).filter(u => u.estado === 'disponivel');
 
 const dados = {
-  nota_precos: 'Preços em pares [CVE, EUR], IVA incluído. 1 EUR = 110,265 CVE (paridade fixa). '
+  nota_precos: 'Dados do site. Onde divergirem das regras da empresa, valem as regras. '
+    + 'Preços em pares [CVE, EUR], IVA incluído. 1 EUR = 110,265 CVE (paridade fixa). '
     + 'Nas scooters, os pares de cada linha estão pela ordem dos modelos: T9, T11, T12. '
     + 'A MITT GT-MAX 330 (só em Santiago) custa 38 EUR por dia.',
   contactos: ctx.CONTACTOS,
@@ -43,6 +45,8 @@ const dados = {
   promocoes_ativas: promocoes
 };
 
+const regras = fs.readFileSync(path.join(__dirname, 'regras.md'), 'utf8').trim();
+
 const pt = ctx.I18N.pt;
 const seccoes = ['home', 'svc', 'svcDesc', 'carros', 'seguroDestaque', 'info', 'horario', 'precos',
   'ilha', 'usados', 'produto', 'sobre', 'faq', 'legal'];
@@ -51,10 +55,14 @@ for (const s of seccoes) if (pt[s] !== undefined) textos[s] = pt[s];
 
 const md = `# Base de conhecimento — Scooter & Quad (Cabo Verde)
 
-Gerado automaticamente a partir do site www.scooter-quad.com em ${hoje}.
-Não editar à mão: alterar o site e correr \`node bot/gerar-conhecimento.js\`.
+Gerado automaticamente em ${hoje} a partir de bot/regras.md e do site www.scooter-quad.com.
+Não editar à mão: alterar bot/regras.md ou o site e correr \`node bot/gerar-conhecimento.js\`.
 
-## Dados (preços, frota, contactos, horário)
+## Regras da empresa (prevalecem sobre os dados do site)
+
+${regras}
+
+## Dados do site (preços, frota, contactos, horário)
 
 \`\`\`json
 ${JSON.stringify(dados, null, 1)}

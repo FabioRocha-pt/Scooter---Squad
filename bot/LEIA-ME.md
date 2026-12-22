@@ -15,8 +15,9 @@ No modo `rascunho`, as respostas ficam na pasta Rascunhos da caixa para alguém 
 
 - `bot.php`: o programa (corre pela linha de comandos)
 - `instrucoes.md`: as regras do assistente. Pode ser editado
-- `conhecimento.md`: gerado a partir do site. **Não editar à mão**
-- `gerar-conhecimento.js`: gera o `conhecimento.md`. Correr `node bot/gerar-conhecimento.js` sempre que preços ou textos do site mudam
+- `regras.md`: as regras da empresa para responder a pedidos (preços, contagem de dias, sinal, cartas). Vêm do cliente e prevalecem sobre os dados do site. Edita-se à mão quando o cliente muda uma regra
+- `conhecimento.md`: gerado a partir do `regras.md` e do site. **Não editar à mão**
+- `gerar-conhecimento.js`: gera o `conhecimento.md`. Correr `node bot/gerar-conhecimento.js` sempre que as regras, os preços ou os textos do site mudam
 - `config-bot.example.php`: modelo da configuração privada
 
 ## Instalação no servidor

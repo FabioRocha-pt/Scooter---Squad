@@ -80,6 +80,8 @@ final class Assistente {
       if ($b->type === 'text') { $json = json_decode($b->text, true); break; }
     }
     if (!is_array($json) || !isset($json['categoria'])) throw new RuntimeException('resposta da IA sem o formato esperado');
+    /* regra da empresa: um parágrafo por linha, sem linhas vazias entre parágrafos */
+    $json['resposta'] = trim((string)preg_replace('/\R(\h*\R)+/u', "\n", (string)($json['resposta'] ?? '')));
     $json['recusado'] = false;
     $json['tokens'] = $tokens;
     return $json;
